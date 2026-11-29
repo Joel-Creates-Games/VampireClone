@@ -3,7 +3,6 @@
 
 #include "SwarmManager.h"
 #include <Kismet/GameplayStatics.h>
-#include "CombatMessageSubsystem.h"
 #include "ProgressionMessageSubsystem.h"
 
 // Sets default values
@@ -177,7 +176,11 @@ void ASwarmManager::SpawnEnemies(const int Count)
 
 void ASwarmManager::SpawnEnemyListener(FGameplayTag spawnTag)
 {
+	if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Purple, spawnTag.ToString());
+
 	if (spawnTag != enemyTag) { return; }
+	if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Green, spawnTag.ToString());
+
 	SpawnEnemy(SetSpawnLocation());
 }
 
@@ -269,11 +272,11 @@ FVector ASwarmManager::SetSpawnLocation()
 	return SpawnLocation;
 }
 
-int ASwarmManager::GetClosestEnemyIndex(const FVector& Location)
+FSwarmClosestData ASwarmManager::GetClosestEnemyIndex(const FVector& Location)
 {
 	TRACE_CPUPROFILER_EVENT_SCOPE(Swarm_GetClosestEnemyIndex);
-	int closestEnemyIndex = CheckClosestGrid(Location);
-	if (closestEnemyIndex != -1) { return closestEnemyIndex; }
+	FSwarmClosestData closestData = CheckClosestGrid(Location);
+	if (closestData.swarmEnemyPos != -1) { return closestData; }
 	int minDistance = INT_MAX;
 	for (int i = 0; i < _aliveEnemiesCount; i++)
 	{
@@ -281,18 +284,23 @@ int ASwarmManager::GetClosestEnemyIndex(const FVector& Location)
 		if (distance < minDistance)
 		{
 			minDistance = distance;
-			closestEnemyIndex = i;
+			closestData.enemyPos = _EnemyPosition[i];
+			closestData.enemyScale = _EnemyScale[i];
+			closestData.swarmEnemyPos = i;
+			closestData.swarmDistance = distance;
+			//closestEnemyIndex = i;
 		}
 	}
-	return closestEnemyIndex;
+	return closestData;
 }
 
-int ASwarmManager::CheckClosestGrid(const FVector& Location)
+FSwarmClosestData ASwarmManager::CheckClosestGrid(const FVector& Location)
 {
 	int index = CalculateHitZone(Location);
-	if (spatialGrid[index].Num() == 0) { return -1; }
+	FSwarmClosestData closestData;
+	if (spatialGrid[index].Num() == 0) { return closestData; }
 	int closestEnemyIndex = -1;
-	int minDistance = INT_MAX;
+	float minDistance = FLT_MAX;
 	for (int i = -1; i <= 1; i++)
 	{
 		for (int j = -1; j <= 1; j++)
@@ -302,16 +310,20 @@ int ASwarmManager::CheckClosestGrid(const FVector& Location)
 			for (int k = 0; k < spatialGrid[pos].Num(); k++)
 			{
 				int enemyIndex = spatialGrid[pos][k];
-				int distance = FVector::DistSquared(_EnemyPosition[enemyIndex], Location);
+				float distance = FVector::DistSquared(_EnemyPosition[enemyIndex], Location);
 				if (distance < minDistance)
 				{
+					closestData.enemyPos = _EnemyPosition[enemyIndex];
+					closestData.enemyScale = _EnemyScale[enemyIndex];
+					closestData.swarmEnemyPos = enemyIndex;
+					closestData.swarmDistance = distance;
 					minDistance = distance;
 					closestEnemyIndex = enemyIndex;
 				}
 			}
 		}
 	}
-	return closestEnemyIndex;
+	return closestData;
 }
 
 TArray<FVector>* ASwarmManager::GetEnemyPositions()

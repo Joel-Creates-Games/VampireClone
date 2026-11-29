@@ -6,6 +6,7 @@
 #include "GameFramework/Actor.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/HierarchicalInstancedStaticMeshComponent.h"
+#include "CombatMessageSubsystem.h"
 #include "WeaponController.generated.h"
 
 UCLASS()

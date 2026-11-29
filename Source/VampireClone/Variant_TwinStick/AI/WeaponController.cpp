@@ -3,7 +3,6 @@
 
 #include "Variant_TwinStick/AI/WeaponController.h"
 #include <Kismet/GameplayStatics.h>
-#include "CombatMessageSubsystem.h"
 #include "ProgressionMessageSubsystem.h"
 #include "UpgradeDefinition.h"
 
@@ -121,8 +120,6 @@ void AWeaponController::UpgradeDelegate(UUpgradeDefinition* upgrade)
 
 void AWeaponController::KillProjectile(const int Projectile)
 {
-	if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Purple, FString::Printf(TEXT("Actual Spawns: %d"), Projectile));
-	if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Purple, FString::Printf(TEXT("Actual Spawns: %d"), _activeCount - 1));
 	SwapSOA(Projectile, _activeCount-1);
 	_InstanceTransforms[_activeCount - 1].SetLocation(FVector(0, 0, -999999.0f));
 	_activeCount--;
@@ -135,15 +132,16 @@ void AWeaponController::CheckEnemyCollision()
 	for (int i = 0; i < _activeCount; i++)
 	{
 		//if (!_alive[i]) { continue; }
-		int closestEnemyIndex = _CombatRadio->GetClosestSwarm(_ProjectilePosition[i]);
-		if (closestEnemyIndex == -1) { continue; }
-		FVector* enemyPos = _CombatRadio->GetSwarmEnemyPosition(closestEnemyIndex);
-		FVector* enemyScale = _CombatRadio->GetSwarmEnemyScale(closestEnemyIndex);
-		float totalRadius = FMath::Square((enemyScale->X * 50) + (_scaleX * 50));
-		float distance = FVector::DistSquared(_ProjectilePosition[i], *enemyPos);
+		FSwarmClosestData closestEnemyData = _CombatRadio->GetClosestSwarm(_ProjectilePosition[i]);
+		if (closestEnemyData.swarmEnemyPos == -1) { continue; }
+		FVector enemyPos = closestEnemyData.enemyPos; //_CombatRadio->GetSwarmEnemyPosition(closestEnemyIndex);
+		FVector enemyScale = closestEnemyData.enemyScale; //_CombatRadio->GetSwarmEnemyScale(closestEnemyIndex);
+		float totalRadius = FMath::Square((enemyScale.X * 50) + (_scaleX * 50));
+		float distance = FVector::DistSquared(_ProjectilePosition[i], enemyPos);
 		if (distance< totalRadius) {
 			KillProjectile(i);
-			_CombatRadio->SwarmTakeDamage(closestEnemyIndex, baseDamage * _baseDamageModifier);
+			FSwarmDamageData damageData = { baseDamage * _baseDamageModifier, closestEnemyData.swarmEnemyPos, closestEnemyData.swarmCombatPos};
+			_CombatRadio->SwarmTakeDamage(damageData);
 		}
 	}
 }

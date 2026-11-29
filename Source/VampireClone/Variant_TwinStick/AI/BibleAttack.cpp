@@ -34,7 +34,7 @@ void ABibleAttack::Behaviour(float DeltaTime)
 	}
 	Super::Behaviour(DeltaTime);
 	if (_CurrentSpeed > _AttackSpeed) {
-		if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, TEXT("attack"));
+		//if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, TEXT("attack"));
 		_CurrentSpeed = 0;
 		_isSpinning = true;
 		SetupProjectile();
@@ -68,7 +68,7 @@ void ABibleAttack::SetupProjectile()
 		int pos = SpawnProjectile(FVector::Zero(), FVector::Zero());
 		_ProjectilePosition[pos].X = (FMath::Cos(angle * i) * _RadiusFromPlayer);
 		_ProjectilePosition[pos].Y = (FMath::Sin(angle * i) * _RadiusFromPlayer);
-		if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, _ProjectilePosition[pos].ToString());
+		//if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, _ProjectilePosition[pos].ToString());
 	}
 }
 
@@ -86,15 +86,19 @@ void ABibleAttack::CheckEnemyCollision()
 	for (int i = 0; i < _activeCount; i++)
 	{
 		//if (!_alive[i]) { continue; }
-		if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Purple, FString::Printf(TEXT("active: %d"), _activeCount));
-		int closestEnemyIndex = _CombatRadio->GetClosestSwarm(_ProjectilePosition[i] + *playerPos);
-		if (closestEnemyIndex == -1) { continue; }
-		FVector* enemyPos = _CombatRadio->GetSwarmEnemyPosition(closestEnemyIndex);
-		FVector* enemyScale = _CombatRadio->GetSwarmEnemyScale(closestEnemyIndex);
-		float totalRadius = FMath::Square((enemyScale->X * 50) + (_scaleX * 50));
-		float distance = FVector::DistSquared(_ProjectilePosition[i] + *playerPos, *enemyPos);
+		//if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Purple, FString::Printf(TEXT("active: %d"), _activeCount));
+		FSwarmClosestData closestEnemyData = _CombatRadio->GetClosestSwarm(_ProjectilePosition[i] + *playerPos);
+		if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Purple, FString::Printf(TEXT("actvive: %d"), closestEnemyData.swarmEnemyPos));
+
+		if (closestEnemyData.swarmEnemyPos == -1) { continue; }
+
+		FVector enemyPos = closestEnemyData.enemyPos; //_CombatRadio->GetSwarmEnemyPosition(closestEnemyIndex);
+		FVector enemyScale = closestEnemyData.enemyScale;//_CombatRadio->GetSwarmEnemyScale(closestEnemyIndex);
+		float totalRadius = FMath::Square((enemyScale.X * 50) + (_scaleX * 50));
+		float distance = FVector::DistSquared(_ProjectilePosition[i] + *playerPos, enemyPos);
 		if (distance < totalRadius) {
-			_CombatRadio->SwarmTakeDamage(closestEnemyIndex, baseDamage * _baseDamageModifier);
+			FSwarmDamageData damageData = { baseDamage * _baseDamageModifier, closestEnemyData.swarmEnemyPos, closestEnemyData.swarmCombatPos };
+			_CombatRadio->SwarmTakeDamage(damageData);
 		}
 	}
 }

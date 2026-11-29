@@ -3,7 +3,6 @@
 
 #include "Variant_TwinStick/AI/MagicWandController.h"
 #include <Kismet/GameplayStatics.h>
-#include "CombatMessageSubsystem.h"
 #include "ProgressionMessageSubsystem.h"
 #include "UpgradeDefinition.h"
 
@@ -49,10 +48,10 @@ void AMagicWandController::Behaviour(float DeltaTime)
 		FVector* playPos = _CombatRadio->GetPlayerPosition();
 		if (!playPos) { return; }
 		_CurrentSpeed = 0;
-		int closest = _CombatRadio->GetClosestSwarm(*playPos);
-		if (closest == -1) { return; }
-		FVector* closestEnemyLocation = _CombatRadio->GetSwarmEnemyPosition(closest);
-		FVector direction = *closestEnemyLocation - *playPos;
+		FSwarmClosestData closest = _CombatRadio->GetClosestSwarm(*playPos);
+		if (closest.swarmEnemyPos == -1) { return; }
+		FVector closestEnemyLocation = closest.enemyPos;//_CombatRadio->GetSwarmEnemyPosition(closest);
+		FVector direction = closestEnemyLocation - *playPos;
 		direction.Normalize();
 		SpawnProjectile(*playPos, direction);
 	}

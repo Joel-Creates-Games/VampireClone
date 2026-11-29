@@ -5,21 +5,36 @@
 #include "SwarmManager.h"
 #include "TwinStickCharacter.h"
 
-FVector* UCombatMessageSubsystem::GetSwarmEnemyPosition(int pos)
+void UCombatMessageSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 {
-	if (_swarm == nullptr) { return nullptr; }
-	return _swarm->GetEnemyPosition(pos);
+	Super::Initialize(Collection);
+
+	// Reserve space for 500 pointers so the array doesn't reallocate in memory during gameplay
+	_swarm.Reserve(500);
+	//need to change the swarms to for loops to check each swarm as there are now multiple swarms
 }
 
-FVector* UCombatMessageSubsystem::GetSwarmEnemyScale(int pos)
-{
-	if (_swarm == nullptr) { return nullptr; }
-	return _swarm->GetEnemyScale(pos);
-}
+//FVector* UCombatMessageSubsystem::GetSwarmEnemyPosition(int pos)
+//{
+//	if (_swarm.Num() <= 0) { return nullptr; }
+//	size_t length = _swarm.Num();
+//
+//	for (size_t i = 0; i < length; i++)
+//	{
+//
+//	}
+//	return _swarm->GetEnemyPosition(pos);
+//}
+
+//FVector* UCombatMessageSubsystem::GetSwarmEnemyScale(int pos)
+//{
+//	if (_swarm == nullptr) { return nullptr; }
+//	return _swarm->GetEnemyScale(pos);
+//}
 
 void UCombatMessageSubsystem::SetSwarmManager(ASwarmManager* swarm)
 {
-	_swarm = swarm;
+	_swarm.Add(swarm);// = swarm;
 }
 
 void UCombatMessageSubsystem::SetTwinStickCharacter(ATwinStickCharacter* player)
@@ -27,29 +42,46 @@ void UCombatMessageSubsystem::SetTwinStickCharacter(ATwinStickCharacter* player)
 	_player = player;
 }
 
-int UCombatMessageSubsystem::GetClosestSwarm(FVector location)
+FSwarmClosestData UCombatMessageSubsystem::GetClosestSwarm(FVector location)
 {
-	if (_swarm == nullptr) { return -1; }
-	return _swarm->GetClosestEnemyIndex(location);
+	FSwarmClosestData closestData;
+
+	if (_swarm.Num() <= 0) { return closestData; }
+	float closest = FLT_MAX;
+	for (size_t i = 0; i < _swarm.Num(); i++)
+	{
+		FSwarmClosestData checkThisData = _swarm[i]->GetClosestEnemyIndex(location);
+		if (checkThisData.swarmDistance == -1) { continue; }
+		if (checkThisData.swarmDistance < closest) {
+			closestData = checkThisData;
+			closestData.swarmCombatPos = i;
+			closest = checkThisData.swarmDistance;
+		}
+	}
+	return closestData;
 }
 
-void UCombatMessageSubsystem::SwarmTakeDamage(int index, float damage)
+void UCombatMessageSubsystem::SwarmTakeDamage(FSwarmDamageData damageData)
 {
-	if (_swarm == nullptr) { return; }
-	_swarm->TakeDamage(index, damage);
+	if (damageData.swarmCombatPos == -1) { return; }
+	if (damageData.swarmCombatPos >= _swarm.Num()) { return; }
+	_swarm[damageData.swarmCombatPos]->TakeDamage(damageData.swarmEnemyPos, damageData.damage);
 }
 
 void UCombatMessageSubsystem::SwarmTakeAOEDamage(const FVector& center, float radiusX, float radiusY, float damage)
 {
-	if (_swarm == nullptr) { return; }
-	_swarm->TakeAOEDamage(center, radiusX, radiusY, damage);
+	if (_swarm.Num() <= 0) { return; }
+	for (size_t i = 0; i < _swarm.Num(); i++)
+	{
+		_swarm[i]->TakeAOEDamage(center, radiusX, radiusY, damage);
+	}
 }
 
-void UCombatMessageSubsystem::SwarmSpawnEnemies(int count)
-{
-	if (_swarm == nullptr) { return; }
-	_swarm->SpawnEnemies(count);
-}
+//void UCombatMessageSubsystem::SwarmSpawnEnemies(int count)
+//{
+//	if (_swarm == nullptr) { return; }
+//	_swarm->SpawnEnemies(count);
+//}
 
 FVector* UCombatMessageSubsystem::GetPlayerPosition()
 {

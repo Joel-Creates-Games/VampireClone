@@ -3,7 +3,6 @@
 
 #include "Variant_TwinStick/AI/GarlicAttack.h"
 #include "ProgressionMessageSubsystem.h"
-#include "CombatMessageSubsystem.h"
 #include "UpgradeDefinition.h"
 
 AGarlicAttack::AGarlicAttack() {

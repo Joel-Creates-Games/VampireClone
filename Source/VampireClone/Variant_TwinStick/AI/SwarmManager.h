@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "CombatMessageSubsystem.h"
 #include "Components/HierarchicalInstancedStaticMeshComponent.h"
 #include "GameplayTagContainer.h"
 #include "SwarmManager.generated.h"
@@ -97,7 +98,7 @@ public:
 	FVector SetSpawnLocation();
 	FVector* GetEnemyPosition(const int EnemyIndex);
 	FVector* GetEnemyScale(int EnemyIndex);
-	int GetClosestEnemyIndex(const FVector& Location);
+	FSwarmClosestData GetClosestEnemyIndex(const FVector& Location);
 	TArray<FVector>* GetEnemyPositions();
 	void TakeDamage(const int Index, const float Damage);
 	void TakeAOEDamage(const FVector& center, float radiusX, float radiusY, float damage);
@@ -122,7 +123,7 @@ private:
 private:
 	int CalculateHitZone(const FVector& Location);
 	void UpdateGrid();
-	int CheckClosestGrid(const FVector& Location);
+	FSwarmClosestData CheckClosestGrid(const FVector& Location);
 	void SetupSpatialGrid();
 	void CleanupTickFrame();
 	void SwapSOA(int indexA, int indexB);

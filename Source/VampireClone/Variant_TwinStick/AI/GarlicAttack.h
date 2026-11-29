@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Variant_TwinStick/AI/WeaponController.h"
+#include "CombatMessageSubsystem.h"
 #include "GarlicAttack.generated.h"
 
 /**

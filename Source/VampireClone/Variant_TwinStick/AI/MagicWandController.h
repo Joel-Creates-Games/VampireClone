@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "WeaponController.h"
+#include "CombatMessageSubsystem.h"
 #include "MagicWandController.generated.h"
 
 UCLASS()

@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Variant_TwinStick/AI/WeaponController.h"
+#include "CombatMessageSubsystem.h"
 #include "DartAttack.generated.h"
 
 /**
@@ -28,7 +29,7 @@ protected:
 	virtual void SwapSOA(int posA, int posB) override;
 
 protected:
-	TArray<TArray<int>> _hitList;
+	TArray<TArray<FSwarmPosData>> _hitList;
 
 	int _pierceCount = 1;
 };

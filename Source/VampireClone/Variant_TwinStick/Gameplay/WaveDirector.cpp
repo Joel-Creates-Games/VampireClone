@@ -52,21 +52,21 @@ void AWaveDirector::WaveDataTimer(float DeltaTime)
 {
 	GameTime += DeltaTime;
 	if (CurrentWaveIndex <= WaveDataArray.Num()) { return; }
-	if (GameTime > WaveDataArray[CurrentWaveIndex].SpawnTime)
+	if (GameTime <= WaveDataArray[CurrentWaveIndex].SpawnTime) { return; }
+	for (size_t i = 0; i < WaveDataArray[CurrentWaveIndex].EnemyCount; i++)
 	{
-		if (GEngine) {
-			GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Green, FString::Printf(TEXT("Spawning Wave %d with %d enemies"), CurrentWaveIndex + 1, WaveDataArray[CurrentWaveIndex].EnemyCount));
-		}
-		CombatRadio->SwarmSpawnEnemies(WaveDataArray[CurrentWaveIndex].EnemyCount);
-		CurrentWaveIndex++;
+		//currently spawns a set amount of random active enemies, add the ability to look at the kind of enemy to spawn in the wave
+		int choice = FMath::RandRange(0, ActiveEnemyTags.Num() - 1);
+		CombatRadio->OnEnemySpawnType.Broadcast(ActiveEnemyTags[choice].SpawnTag);
 	}
+	CurrentWaveIndex++;
 }
 
 void AWaveDirector::AmbientDataTimer(float DeltaTime)
 {
 	_spawnTimer += DeltaTime;
 	if (!SpawnCurve) { return; }
-	if (ActiveEnemyTags.Num() == 0) { return; }
+	if (ActiveEnemyTags.Num() <= 0) { return; }
 	float currentTime = GetWorld()->GetTimeSeconds();
 	if (_spawnTimer < SpawnTime / SpawnCurve->GetFloatValue(currentTime)) { return; }
 	int choice = FMath::RandRange(0, ActiveEnemyTags.Num() - 1);
@@ -85,7 +85,8 @@ void AWaveDirector::ManageActiveEnemies()
 		ActiveEnemyTags.Pop();
 	}
 	if (nextEnemy >= AmbientDataArray.Num()) { return; }
-	if (AmbientDataArray[nextEnemy].SpawnAfter > currentTime) {
+
+	if (AmbientDataArray[nextEnemy].SpawnAfter < currentTime) {
 		ActiveEnemyTags.Add(AmbientDataArray[nextEnemy]);
 		nextEnemy++;
 	}
