@@ -88,7 +88,6 @@ void ABibleAttack::CheckEnemyCollision()
 		//if (!_alive[i]) { continue; }
 		//if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Purple, FString::Printf(TEXT("active: %d"), _activeCount));
 		FSwarmClosestData closestEnemyData = _CombatRadio->GetClosestSwarm(_ProjectilePosition[i] + *playerPos);
-		if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Purple, FString::Printf(TEXT("actvive: %d"), closestEnemyData.swarmEnemyPos));
 
 		if (closestEnemyData.swarmEnemyPos == -1) { continue; }
 

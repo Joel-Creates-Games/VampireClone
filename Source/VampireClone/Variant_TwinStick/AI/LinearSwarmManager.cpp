@@ -4,6 +4,7 @@
 #include "Variant_TwinStick/AI/LinearSwarmManager.h"
 #include "LinearSwarmManager.h"
 #include "CombatMessageSubsystem.h"
+#include "DrawDebugHelpers.h"
 
 void ALinearSwarmManager::ControlEnemy(float DeltaTime)
 {
@@ -16,5 +17,13 @@ void ALinearSwarmManager::ControlEnemy(float DeltaTime)
 		_EnemyDirection[i] = EnemyDirection;
 		_EnemyVelocity[i] = EnemyDirection * _speed[i];
 		_EnemyPosition[i] += _EnemyVelocity[i] * DeltaTime;
+		if (UWorld* World = GetWorld())
+		{
+			// Enemy position (e.g., _EnemyPosition[i])
+			DrawDebugSphere(World, _EnemyPosition[i], 30.0f, 12, FColor::Green, false, 0.0f, 0, 2.0f);
+
+			// Target / player position you're chasing (uncomment and plug in your target vector)
+			// DrawDebugSphere(World, TargetLocation, 30.0f, 12, FColor::Red, false, 0.0f, 0, 2.0f);
+		}
 	}
 }

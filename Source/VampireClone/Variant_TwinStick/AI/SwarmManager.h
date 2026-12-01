@@ -5,7 +5,6 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "CombatMessageSubsystem.h"
-#include "Components/HierarchicalInstancedStaticMeshComponent.h"
 #include "GameplayTagContainer.h"
 #include "SwarmManager.generated.h"
 
@@ -20,9 +19,6 @@ public:
 
 	//UPROPERTY(VisibleAnywhere, Category = "References")
 	//APawn* CachedPlayerPawn = nullptr;
-
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
-	UInstancedStaticMeshComponent* ISMComponent;
 
 
 
@@ -100,10 +96,14 @@ public:
 	FVector* GetEnemyScale(int EnemyIndex);
 	FSwarmClosestData GetClosestEnemyIndex(const FVector& Location);
 	TArray<FVector>* GetEnemyPositions();
+	int GetEnemyCount();
+
 	void TakeDamage(const int Index, const float Damage);
 	void TakeAOEDamage(const FVector& center, float radiusX, float radiusY, float damage);
 	void SpawnEnemy(const FVector& SpawnLocation);
 	void SpawnEnemies(const int Count);
+	int GetAliveCount();
+	const FTransform* GetTransformData() const;
 
 	UFUNCTION()
 	void SpawnEnemyListener(FGameplayTag spawnTag);
@@ -113,6 +113,7 @@ public:
 /// Collision logic for spatial hashing, we will check for collisions between enemies and the player or attacks
 /// </summary>
 private:
+
 	TArray<int> hitZonesX;
 	TArray<int> hitZonesY;
 	TArray<TArray<int>> spatialGrid;
@@ -124,6 +125,7 @@ private:
 	int CalculateHitZone(const FVector& Location);
 	void UpdateGrid();
 	FSwarmClosestData CheckClosestGrid(const FVector& Location);
+	void PostBeginPlaySetup();
 	void SetupSpatialGrid();
 	void CleanupTickFrame();
 	void SwapSOA(int indexA, int indexB);

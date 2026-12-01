@@ -49,8 +49,10 @@ struct FSwarmPosData
 	int swarmEnemyPos;
 };
 
+class ASwarmRenderer;
+
 UCLASS()
-class UCombatMessageSubsystem : public UWorldSubsystem
+class UCombatMessageSubsystem : public UTickableWorldSubsystem
 {
 	GENERATED_BODY()
 
@@ -58,6 +60,12 @@ public:
 	FOnPlayerHitSigniture OnPlayerHit;
 	FOnPlayerMoveRight OnPlayerMoveRight;
 	FOnEnemySpawnType OnEnemySpawnType;
+
+	virtual TStatId GetStatId() const override;
+
+private:
+	UPROPERTY()
+	ASwarmRenderer* _swarmRenderer = nullptr;
 
 public:
 	//FVector* GetSwarmEnemyPosition(int pos);
@@ -70,10 +78,17 @@ public:
 	//void SwarmSpawnEnemies(int count);
 	FVector* GetPlayerPosition();
 
+
+	virtual void Tick(float DeltaTime) override;
+
 protected:
 	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
 
 private:
+	void PostBeginPlaySetup();
+
+	TArray<FTransform> _allSwarmTransforms;
 	TArray<ASwarmManager*> _swarm;// = nullptr;
 	ATwinStickCharacter* _player = nullptr;
+	int enemyCount = 0;
 };

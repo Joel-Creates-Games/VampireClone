@@ -4,15 +4,35 @@
 #include "Variant_TwinStick/Gameplay/CombatMessageSubsystem.h"
 #include "SwarmManager.h"
 #include "TwinStickCharacter.h"
+#include "SwarmRenderer.h"
 
 void UCombatMessageSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 {
 	Super::Initialize(Collection);
 
-	// Reserve space for 500 pointers so the array doesn't reallocate in memory during gameplay
-	_swarm.Reserve(500);
+	// Reserve space for 10 pointers so the array doesn't reallocate in memory during gameplay
+	_swarm.Reserve(10);
+
+	GetWorld()->GetTimerManager().SetTimerForNextTick(this, &UCombatMessageSubsystem::PostBeginPlaySetup);
 	//need to change the swarms to for loops to check each swarm as there are now multiple swarms
 }
+
+void UCombatMessageSubsystem::PostBeginPlaySetup()
+{
+	_allSwarmTransforms.Reserve(enemyCount);
+	_swarmRenderer = GetWorld()->SpawnActor<ASwarmRenderer>();
+}
+
+void UCombatMessageSubsystem::Tick(float DeltaTime)
+{
+	_allSwarmTransforms.Reset();
+	for (size_t i = 0; i < _swarm.Num(); i++)
+	{
+		_allSwarmTransforms.Append(_swarm[i]->GetTransformData(), _swarm[i]->GetAliveCount());
+	}
+	_swarmRenderer->RenderSwarmTransforms(_allSwarmTransforms);
+}
+
 
 //FVector* UCombatMessageSubsystem::GetSwarmEnemyPosition(int pos)
 //{
@@ -35,6 +55,7 @@ void UCombatMessageSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 void UCombatMessageSubsystem::SetSwarmManager(ASwarmManager* swarm)
 {
 	_swarm.Add(swarm);// = swarm;
+	enemyCount += swarm->GetEnemyCount();
 }
 
 void UCombatMessageSubsystem::SetTwinStickCharacter(ATwinStickCharacter* player)
@@ -87,4 +108,9 @@ FVector* UCombatMessageSubsystem::GetPlayerPosition()
 {
 	if (_player == nullptr) { return nullptr; }
 	return _player->GetPosition();
+}
+
+TStatId UCombatMessageSubsystem::GetStatId() const
+{
+	RETURN_QUICK_DECLARE_CYCLE_STAT(UCombatMessageSubsystem, STATGROUP_Tickables);
 }

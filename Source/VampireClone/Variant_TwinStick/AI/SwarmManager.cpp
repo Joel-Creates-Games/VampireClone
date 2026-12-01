@@ -2,7 +2,6 @@
 
 
 #include "SwarmManager.h"
-#include <Kismet/GameplayStatics.h>
 #include "ProgressionMessageSubsystem.h"
 
 // Sets default values
@@ -10,9 +9,6 @@ ASwarmManager::ASwarmManager()
 {
  	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = true;
-	ISMComponent = CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("ISMComponent"));
-	RootComponent = ISMComponent;
-	ISMComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 }
 
 // Called when the game starts or when spawned
@@ -57,9 +53,6 @@ void ASwarmManager::Setup()
 	_health.Init(BaseHealth, _enemyCount);
 	//_deadEnemies.Reserve(_enemyCount);
 	//_aliveEnemies.Reserve(_enemyCount);
-
-	ISMComponent->AddInstances(_InstanceTransforms, false);
-	ISMComponent->SetBoundsScale(10000.0f);
 	//if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Purple, FString::Printf(TEXT("Actual Spawns: %d"), ISMComponent->GetInstanceCount()));
 }
 
@@ -85,7 +78,6 @@ void ASwarmManager::DrawEnemyMesh()
 		//index = _aliveEnemies[i];
 		_InstanceTransforms[i].SetLocation(_EnemyPosition[i]);
 	}
-	ISMComponent->BatchUpdateInstancesTransforms(0, _InstanceTransforms, true, true, true);
 }
 
 int ASwarmManager::GetNextDeadEnemy() 
@@ -141,16 +133,7 @@ void ASwarmManager::Tick(float DeltaTime)
 	UpdateGrid();
 	CleanupTickFrame();
 	DrawEnemyMesh();
-	//_spawnTimer += DeltaTime;
-	/*if (SpawnCurve && _spawnTimer >= SpawnTime)
-	{
-		float currentTime = GetWorld()->GetTimeSeconds()*60.0f;
-		for (int i = 0; i < SpawnCurve->GetFloatValue(currentTime); i++)
-		{
-			SpawnEnemy(SetSpawnLocation());
-		}
-		_spawnTimer = 0.0f;
-	}*/
+
 	double endTime = FPlatformTime::Seconds();
 	if (endTime - startTime > 0.16) {
 		UE_LOG(LogTemp, Error, TEXT("SPIKE CAUGHT: swarm Loop took %f ms"), (endTime - startTime) * 1000.0);
@@ -174,13 +157,19 @@ void ASwarmManager::SpawnEnemies(const int Count)
 	}
 }
 
+int ASwarmManager::GetAliveCount()
+{
+	return _aliveEnemiesCount;
+}
+
+const FTransform* ASwarmManager::GetTransformData() const
+{
+	return _InstanceTransforms.GetData();;
+}
+
 void ASwarmManager::SpawnEnemyListener(FGameplayTag spawnTag)
 {
-	if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Purple, spawnTag.ToString());
-
 	if (spawnTag != enemyTag) { return; }
-	if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Green, spawnTag.ToString());
-
 	SpawnEnemy(SetSpawnLocation());
 }
 
@@ -226,6 +215,7 @@ void ASwarmManager::SetupSpatialGrid()
 void ASwarmManager::CleanupTickFrame()
 {
 	FVector* playerPos = CombatRadio->GetPlayerPosition();
+
 	const float AttackRangeSqrt = 10000.0f;
 	for (int i = 0; i < _aliveEnemiesCount; i++)
 	{
@@ -329,6 +319,11 @@ FSwarmClosestData ASwarmManager::CheckClosestGrid(const FVector& Location)
 TArray<FVector>* ASwarmManager::GetEnemyPositions()
 {
 	return &_EnemyPosition;
+}
+
+int ASwarmManager::GetEnemyCount()
+{
+	return _enemyCount;
 }
 
 FVector* ASwarmManager::GetEnemyPosition(const int EnemyIndex)

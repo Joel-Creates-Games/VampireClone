@@ -13,7 +13,6 @@ AWeaponController::AWeaponController()
 	PrimaryActorTick.bCanEverTick = true;
 	ISMComponent = CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("ISMComponent"));
 	RootComponent = ISMComponent;
-	ISMComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 }
 
 void AWeaponController::Setup()
@@ -55,6 +54,12 @@ void AWeaponController::Setup()
 
 		//_deadProjectiles.Push(i);
 	}
+	ISMComponent->SetVisibleInRayTracing(false);
+	ISMComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	ISMComponent->SetCollisionProfileName(UCollisionProfile::NoCollision_ProfileName);
+	ISMComponent->SetCanEverAffectNavigation(false);
+	ISMComponent->SetCastShadow(false);
+
 	ISMComponent->AddInstances(_InstanceTransforms, false);
 
 	//if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Yellow, FString::Printf(TEXT("Actual Spawns: %d"), ISMComponent->GetInstanceCount()));

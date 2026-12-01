@@ -14,7 +14,6 @@ AExpDrops::AExpDrops()
 	PrimaryActorTick.bCanEverTick = true;
 	ISMComponent = CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("ISMComponent"));
 	RootComponent = ISMComponent;
-	ISMComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 }
 
 // Called when the game starts or when spawned
@@ -51,6 +50,12 @@ void AExpDrops::Setup()
 	_ExpVelocity.Init(FVector(0, 0, 0), _expCount);
 	_timeLeft.Init(0.0f, _expCount);
 	_currentSpeed.Init(0.0f, _expCount);
+
+	ISMComponent->SetVisibleInRayTracing(false);
+	ISMComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	ISMComponent->SetCollisionProfileName(UCollisionProfile::NoCollision_ProfileName);
+	ISMComponent->SetCanEverAffectNavigation(false);
+	ISMComponent->SetCastShadow(false);
 
 	ISMComponent->AddInstances(_InstanceTransforms, false);
 }
