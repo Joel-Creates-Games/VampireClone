@@ -10,11 +10,13 @@ void UCombatMessageSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 {
 	Super::Initialize(Collection);
 
-	// Reserve space for 10 pointers so the array doesn't reallocate in memory during gameplay
-	_swarm.Reserve(10);
-
-	GetWorld()->GetTimerManager().SetTimerForNextTick(this, &UCombatMessageSubsystem::PostBeginPlaySetup);
-	//need to change the swarms to for loops to check each swarm as there are now multiple swarms
+	UWorld* World = GetWorld();
+	if (World == nullptr) { return; }
+	if (World->IsGameWorld()) 
+	{
+		_swarm.Reserve(10);
+		World->GetTimerManager().SetTimerForNextTick(this, &UCombatMessageSubsystem::PostBeginPlaySetup);
+	}
 }
 
 void UCombatMessageSubsystem::PostBeginPlaySetup()
