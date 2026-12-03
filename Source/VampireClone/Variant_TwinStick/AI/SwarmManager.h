@@ -88,6 +88,8 @@ protected:
 
 	int _aliveEnemiesCount = 0;
 
+	int CombatSwarmPosition;
+
 public:	
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
@@ -108,25 +110,26 @@ public:
 	UFUNCTION()
 	void SpawnEnemyListener(FGameplayTag spawnTag);
 
+	void SetGridPositions();
+
 
 /// <summary>
 /// Collision logic for spatial hashing, we will check for collisions between enemies and the player or attacks
 /// </summary>
-private:
+//private:
+//
+//	TArray<int> hitZonesX;
+//	TArray<int> hitZonesY;
+//	TArray<TArray<int>> spatialGrid;
+//	int hitZoneDepth = 100;
+//	int zoneWidth = 20;
+//	int zoneHeight = 20;
 
-	TArray<int> hitZonesX;
-	TArray<int> hitZonesY;
-	TArray<TArray<int>> spatialGrid;
-	int hitZoneDepth = 100;
-	int zoneWidth = 20;
-	int zoneHeight = 20;
-
 private:
-	int CalculateHitZone(const FVector& Location);
-	void UpdateGrid();
-	FSwarmClosestData CheckClosestGrid(const FVector& Location);
+	//int CalculateHitZone(const FVector& Location);
+	////FSwarmClosestData CheckClosestGrid(const FVector& Location);
 	void PostBeginPlaySetup();
-	void SetupSpatialGrid();
+	//void SetupSpatialGrid();
 	void CleanupTickFrame();
 	void SwapSOA(int indexA, int indexB);
 };

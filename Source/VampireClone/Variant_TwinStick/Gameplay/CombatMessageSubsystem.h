@@ -43,8 +43,6 @@ struct FSwarmPosData
 		return (swarmCombatPos == Other.swarmCombatPos) && (swarmEnemyPos == Other.swarmEnemyPos);
 	}
 
-
-
 	int swarmCombatPos;
 	int swarmEnemyPos;
 };
@@ -70,7 +68,7 @@ private:
 public:
 	//FVector* GetSwarmEnemyPosition(int pos);
 	//FVector* GetSwarmEnemyScale(int pos);
-	void SetSwarmManager(class ASwarmManager* swarm);
+	int SetSwarmManager(class ASwarmManager* swarm);
 	void SetTwinStickCharacter(class ATwinStickCharacter* player);
 	FSwarmClosestData GetClosestSwarm(FVector location);
 	void SwarmTakeDamage(FSwarmDamageData damageData);
@@ -78,11 +76,43 @@ public:
 	//void SwarmSpawnEnemies(int count);
 	FVector* GetPlayerPosition();
 
+private:
+	FSwarmClosestData CheckClosestGrid(const FVector& Location);
+	FSwarmClosestData GetClosestEnemyIndex(const FVector& Location);
+
 
 	virtual void Tick(float DeltaTime) override;
 
 protected:
 	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
+	virtual void Deinitialize() override;
+
+	FDelegateHandle PreActorTickHandle;
+	void PreActorTick(UWorld* World, ELevelTick TickType, float DeltaSeconds);
+
+
+	/// <summary>
+	/// Collision logic for spatial hashing, we will check for collisions between enemies and the player or attacks
+	/// </summary>
+public:
+	int CalculateHitZone(const FVector& Location);
+	void ResetSpatialGrid();
+	void SetupSpatialGrid();
+	void SetGridPositions();
+
+	TArray<TArray<FSwarmPosData>>* GetSpatialGrid();
+	int GetHitZoneDepth();
+	TArray<TArray<FSwarmPosData>> spatialGrid;
+
+private:
+
+	TArray<int> hitZonesX;
+	TArray<int> hitZonesY;
+	int hitZoneDepth = 100;
+	int zoneWidth = 20;
+	int zoneHeight = 20;
+
+	//////////////
 
 private:
 	void PostBeginPlaySetup();
