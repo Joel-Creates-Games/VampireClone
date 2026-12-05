@@ -19,6 +19,8 @@ void AWavySwarmManager::ControlEnemy(float DeltaTime)
 		FVector StrafeDirection = RightDir * SinChange;
 		_EnemyDirection[i] = EnemyDirection;
 		_EnemyVelocity[i] = EnemyDirection * _speed[i];
-		_EnemyPosition[i] += (_EnemyVelocity[i] + StrafeDirection) * DeltaTime;
+		CheckEnemyOverlap(i);
+		_EnemyPosition[i] += (_EnemyVelocity[i] + _EnemyPushOffset[i] + StrafeDirection) * DeltaTime;
+		_EnemyPushOffset[i] = FVector::ZeroVector;
 	}
 }

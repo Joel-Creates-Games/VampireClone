@@ -15,6 +15,7 @@ AMagicWandController::AMagicWandController()
 void AMagicWandController::Setup()
 {
 	Super::Setup();
+	_isEquipped = true;
 }
 
 bool AMagicWandController::Upgrade(UUpgradeDefinition* upgrade)
@@ -50,7 +51,7 @@ void AMagicWandController::Behaviour(float DeltaTime)
 		_CurrentSpeed = 0;
 		FSwarmClosestData closest = _CombatRadio->GetClosestSwarm(*playPos);
 		if (closest.swarmEnemyPos == -1) { return; }
-		FVector closestEnemyLocation = closest.enemyPos;//_CombatRadio->GetSwarmEnemyPosition(closest);
+		FVector closestEnemyLocation = closest.enemyPos;
 		FVector direction = closestEnemyLocation - *playPos;
 		direction.Normalize();
 		SpawnProjectile(*playPos, direction);

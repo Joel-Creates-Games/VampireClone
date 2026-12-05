@@ -138,14 +138,15 @@ void AWeaponController::CheckEnemyCollision()
 	{
 		//if (!_alive[i]) { continue; }
 		FSwarmClosestData closestEnemyData = _CombatRadio->GetClosestSwarm(_ProjectilePosition[i]);
-		if (closestEnemyData.swarmEnemyPos == -1) { continue; }
-		FVector enemyPos = closestEnemyData.enemyPos; //_CombatRadio->GetSwarmEnemyPosition(closestEnemyIndex);
-		FVector enemyScale = closestEnemyData.enemyScale; //_CombatRadio->GetSwarmEnemyScale(closestEnemyIndex);
+		if (closestEnemyData.swarmCombatPos == -1) { continue; }
+		FVector enemyPos = closestEnemyData.enemyPos;
+		FVector enemyScale = closestEnemyData.enemyScale;
 		float totalRadius = FMath::Square((enemyScale.X * 50) + (_scaleX * 50));
 		float distance = FVector::DistSquared(_ProjectilePosition[i], enemyPos);
-		if (distance< totalRadius) {
+		if (distance < totalRadius) {
 			KillProjectile(i);
 			FSwarmDamageData damageData = { baseDamage * _baseDamageModifier, closestEnemyData.swarmEnemyPos, closestEnemyData.swarmCombatPos};
+			if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Purple, FString::Printf(TEXT("Projectile Hit Enemy: %d"), closestEnemyData.swarmCombatPos));
 			_CombatRadio->SwarmTakeDamage(damageData);
 		}
 	}

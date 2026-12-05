@@ -34,7 +34,7 @@ void UCombatMessageSubsystem::PreActorTick(UWorld* World, ELevelTick TickType, f
 	if (World == nullptr) { return; }
 	if (World->IsGameWorld() && TickType != LEVELTICK_ViewportsOnly)
 	{
-		SetGridPositions();
+		SetCombatGridPositions();
 	}
 }
 
@@ -57,6 +57,21 @@ void UCombatMessageSubsystem::Tick(float DeltaTime)
 }
 
 
+//void UCombatMessageSubsystem::CalculateEnemyOverlap()
+//{
+//	for (size_t i = 0; i < spatialGrid.Num(); i++)
+//	{
+//		for (size_t o = 0; o < spatialGrid[i].Num(); o++)
+//		{
+//			FSwarmPosData posData = spatialGrid[i][o];
+//			if (posData.swarmCombatPos == -1) { continue; }
+//			if (posData.swarmEnemyPos == -1) { continue; }
+//			_swarm[posData.swarmCombatPos]->CheckEnemyOverlap(posData, spatialGrid[i]);
+//		}
+//	}
+//}
+
+
 //FVector* UCombatMessageSubsystem::GetSwarmEnemyPosition(int pos)
 //{
 //	if (_swarm.Num() <= 0) { return nullptr; }
@@ -75,6 +90,21 @@ void UCombatMessageSubsystem::Tick(float DeltaTime)
 //	return _swarm->GetEnemyScale(pos);
 //}
 
+FVector* UCombatMessageSubsystem::GetSwarmEnemyPosition(FSwarmPosData pos)
+{
+	return _swarm[pos.swarmCombatPos]->GetEnemyPosition(pos.swarmEnemyPos);
+}
+
+FVector* UCombatMessageSubsystem::GetSwarmEnemyScale(FSwarmPosData pos)
+{
+	return _swarm[pos.swarmCombatPos]->GetEnemyScale(pos.swarmEnemyPos);;
+}
+
+bool UCombatMessageSubsystem::GetSwarmEnemyChecked(FSwarmPosData pos)
+{
+	return _swarm[pos.swarmCombatPos]->GetEnemyChecked(pos.swarmEnemyPos);
+}
+
 int UCombatMessageSubsystem::SetSwarmManager(ASwarmManager* swarm)
 {
 	_swarm.Add(swarm);// = swarm;
@@ -87,7 +117,7 @@ void UCombatMessageSubsystem::SetTwinStickCharacter(ATwinStickCharacter* player)
 	_player = player;
 }
 
-FSwarmClosestData UCombatMessageSubsystem::GetClosestSwarm(FVector location)
+FSwarmClosestData UCombatMessageSubsystem::GetClosestSwarm(FVector location, FSwarmPosData enemyData)
 {
 	TRACE_CPUPROFILER_EVENT_SCOPE(Swarm_GetClosestEnemyIndex);
 	FSwarmClosestData closestData = CheckClosestGrid(location);
@@ -141,16 +171,21 @@ TStatId UCombatMessageSubsystem::GetStatId() const
 
 ///spatial hashing for swarm collision detection
 
-int UCombatMessageSubsystem::CalculateHitZone(const FVector& Location)
+int UCombatMessageSubsystem::CalculateHitZone(const FVector& Location, const FVector& PlayerLocation)
 {
-	int gridX = Location.X / zoneWidth;
-	int gridY = Location.Y / zoneHeight;
+	const FVector RelativePos = Location - PlayerLocation;
 
-	int WrappedX = FMath::Abs(gridX) % zoneWidth;
-	int WrappedY = FMath::Abs(gridY) % zoneHeight;
+	// Shift by half a cell so the player is strictly in the center of the middle zone
+	const float ShiftedX = RelativePos.X + (zoneWidth * 0.5f);
+	const float ShiftedY = RelativePos.Y + (zoneHeight * 0.5f);
 
-	int BucketIndex = WrappedX + (WrappedY * hitZoneDepth);
-	return BucketIndex;
+	const int32 gridX = FMath::FloorToInt(ShiftedX / zoneWidth) + (hitZoneDepth / 2);
+	const int32 gridY = FMath::FloorToInt(ShiftedY / zoneHeight) + (hitZoneDepth / 2);
+
+	const int32 CellX = FMath::Clamp(gridX, 0, hitZoneDepth - 1);
+	const int32 CellY = FMath::Clamp(gridY, 0, hitZoneDepth - 1);
+
+	return CellX + (CellY * hitZoneDepth);
 }
 
 void UCombatMessageSubsystem::ResetSpatialGrid()
@@ -186,11 +221,11 @@ void UCombatMessageSubsystem::SetupSpatialGrid()
 	for (int i = 0; i < hitZoneDepth * hitZoneDepth; i++)
 	{
 		spatialGrid.Push(TArray<FSwarmPosData>());
-		spatialGrid[i].Reserve(100);
+		spatialGrid[i].Reserve(16);
 	}
 }
 
-void UCombatMessageSubsystem::SetGridPositions()
+void UCombatMessageSubsystem::SetCombatGridPositions()
 {
 	for (size_t i = 0; i < _swarm.Num(); i++)
 	{
@@ -208,23 +243,26 @@ int UCombatMessageSubsystem::GetHitZoneDepth()
 }
 /////////
 
-FSwarmClosestData UCombatMessageSubsystem::CheckClosestGrid(const FVector& Location)
+FSwarmClosestData UCombatMessageSubsystem::CheckClosestGrid(const FVector& Location, FSwarmPosData enemyData)
 {
 	FSwarmClosestData closestData;
 	if (spatialGrid.Num() == 0) { return closestData; }
-	int index = CalculateHitZone(Location);
-	if (spatialGrid[index].Num() == 0) { return closestData; }
-	int closestEnemyIndex = -1;
+	int index = CalculateHitZone(Location, *GetPlayerPosition());
+	int centerX = index % hitZoneDepth;
+	int centerY = index / hitZoneDepth;
 	float minDistance = FLT_MAX;
 	for (int i = -1; i <= 1; i++)
 	{
 		for (int j = -1; j <= 1; j++)
 		{
-			int pos = (index + i) + (j * hitZoneDepth);
-			if (pos < 0 || pos >= spatialGrid.Num()) { continue; }
+			int checkX = centerX + i;
+			int checkY = centerY + j;
+			if (checkX < 0 || checkX >= hitZoneDepth || checkY < 0 || checkY >= hitZoneDepth) { continue; }
+			int pos = checkX + (checkY * hitZoneDepth);
 			for (int k = 0; k < spatialGrid[pos].Num(); k++)
 			{
 				if (spatialGrid[pos].Num() == 0) { continue; }
+				if (spatialGrid[pos][k] == enemyData) { continue; }
 				int enemyIndex = spatialGrid[pos][k].swarmEnemyPos;
 				int swarmIndex = spatialGrid[pos][k].swarmCombatPos;
 				FVector* enemyPos = _swarm[swarmIndex]->GetEnemyPosition(enemyIndex);
@@ -234,9 +272,9 @@ FSwarmClosestData UCombatMessageSubsystem::CheckClosestGrid(const FVector& Locat
 					closestData.enemyPos = *enemyPos;
 					closestData.enemyScale = *_swarm[swarmIndex]->GetEnemyScale(enemyIndex);
 					closestData.swarmEnemyPos = enemyIndex;
+					closestData.swarmCombatPos = swarmIndex;
 					closestData.swarmDistance = distance;
 					minDistance = distance;
-					closestEnemyIndex = enemyIndex;
 				}
 			}
 		}

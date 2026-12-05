@@ -28,7 +28,8 @@ void ASpringySwarmManager::ControlEnemy(float DeltaTime)
 		float Phase = (Time * 18.0f) + (i * 1.7f);
 		FVector BuzzVelocity(FMath::Cos(Phase), FMath::Sin(Phase * 1.3f), 0.0f);
 		BuzzVelocity *= 600.0f;
-
-		_EnemyPosition[i] += (_EnemyVelocity[i] + BuzzVelocity) * DeltaTime;
+		CheckEnemyOverlap(i);
+		_EnemyPosition[i] += (_EnemyVelocity[i] + _EnemyPushOffset[i] + BuzzVelocity) * DeltaTime;
+		_EnemyPushOffset[i] = FVector::ZeroVector;
 	}
 }

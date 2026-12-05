@@ -15,7 +15,7 @@ void ABibleAttack::Setup()
 	_projectileCount = 20;
 	_baseSpeedModifier = 1.5f;
 	Super::Setup();
-	_isEquipped = true;
+	//_isEquipped = true;
 }
 
 void ABibleAttack::Behaviour(float DeltaTime)
@@ -89,7 +89,7 @@ void ABibleAttack::CheckEnemyCollision()
 		//if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Purple, FString::Printf(TEXT("active: %d"), _activeCount));
 		FSwarmClosestData closestEnemyData = _CombatRadio->GetClosestSwarm(_ProjectilePosition[i] + *playerPos);
 
-		if (closestEnemyData.swarmEnemyPos == -1) { continue; }
+		if (closestEnemyData.swarmCombatPos == -1) { continue; }
 
 		FVector enemyPos = closestEnemyData.enemyPos; //_CombatRadio->GetSwarmEnemyPosition(closestEnemyIndex);
 		FVector enemyScale = closestEnemyData.enemyScale;//_CombatRadio->GetSwarmEnemyScale(closestEnemyIndex);

@@ -84,6 +84,9 @@ protected:
 	TArray<FVector> _EnemyDirection;
 	TArray<FVector> _EnemyVelocity;
 
+	TArray<FVector> _EnemyPushOffset;
+	TArray<bool> _EnemyChecked;
+
 	TArray<float> _speed;
 
 	int _aliveEnemiesCount = 0;
@@ -96,9 +99,12 @@ public:
 	FVector SetSpawnLocation();
 	FVector* GetEnemyPosition(const int EnemyIndex);
 	FVector* GetEnemyScale(int EnemyIndex);
-	FSwarmClosestData GetClosestEnemyIndex(const FVector& Location);
+	bool GetEnemyChecked(int EnemyIndex);
+	FSwarmClosestData GetClosestEnemyIndex(const FVector& Location, FSwarmPosData enemyData = {});
 	TArray<FVector>* GetEnemyPositions();
 	int GetEnemyCount();
+	
+	void CheckEnemyOverlap(int pos);
 
 	void TakeDamage(const int Index, const float Damage);
 	void TakeAOEDamage(const FVector& center, float radiusX, float radiusY, float damage);

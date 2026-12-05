@@ -43,8 +43,8 @@ struct FSwarmPosData
 		return (swarmCombatPos == Other.swarmCombatPos) && (swarmEnemyPos == Other.swarmEnemyPos);
 	}
 
-	int swarmCombatPos;
-	int swarmEnemyPos;
+	int swarmCombatPos = -1;
+	int swarmEnemyPos = -1;
 };
 
 class ASwarmRenderer;
@@ -66,19 +66,21 @@ private:
 	ASwarmRenderer* _swarmRenderer = nullptr;
 
 public:
-	//FVector* GetSwarmEnemyPosition(int pos);
-	//FVector* GetSwarmEnemyScale(int pos);
+	FVector* GetSwarmEnemyPosition(FSwarmPosData pos);
+	FVector* GetSwarmEnemyScale(FSwarmPosData pos);
+	bool GetSwarmEnemyChecked(FSwarmPosData pos);
 	int SetSwarmManager(class ASwarmManager* swarm);
 	void SetTwinStickCharacter(class ATwinStickCharacter* player);
-	FSwarmClosestData GetClosestSwarm(FVector location);
+	FSwarmClosestData GetClosestSwarm(FVector location, FSwarmPosData enemyData = FSwarmPosData{});
 	void SwarmTakeDamage(FSwarmDamageData damageData);
 	void SwarmTakeAOEDamage(const FVector& center, float radiusX, float radiusY, float damage);
 	//void SwarmSpawnEnemies(int count);
 	FVector* GetPlayerPosition();
 
 private:
-	FSwarmClosestData CheckClosestGrid(const FVector& Location);
-	FSwarmClosestData GetClosestEnemyIndex(const FVector& Location);
+	FSwarmClosestData CheckClosestGrid(const FVector& Location, FSwarmPosData enemyData = FSwarmPosData{});
+
+	//void CalculateEnemyOverlap();
 
 
 	virtual void Tick(float DeltaTime) override;
@@ -95,10 +97,10 @@ protected:
 	/// Collision logic for spatial hashing, we will check for collisions between enemies and the player or attacks
 	/// </summary>
 public:
-	int CalculateHitZone(const FVector& Location);
+	int CalculateHitZone(const FVector& Location, const FVector& PlayerLocation);
 	void ResetSpatialGrid();
 	void SetupSpatialGrid();
-	void SetGridPositions();
+	void SetCombatGridPositions();
 
 	TArray<TArray<FSwarmPosData>>* GetSpatialGrid();
 	int GetHitZoneDepth();
@@ -109,8 +111,8 @@ private:
 	TArray<int> hitZonesX;
 	TArray<int> hitZonesY;
 	int hitZoneDepth = 100;
-	int zoneWidth = 20;
-	int zoneHeight = 20;
+	int zoneWidth = 500;
+	int zoneHeight = 500;
 
 	//////////////
 
