@@ -146,7 +146,7 @@ void AWeaponController::CheckEnemyCollision()
 		if (distance < totalRadius) {
 			KillProjectile(i);
 			FSwarmDamageData damageData = { baseDamage * _baseDamageModifier, closestEnemyData.swarmEnemyPos, closestEnemyData.swarmCombatPos};
-			if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Purple, FString::Printf(TEXT("Projectile Hit Enemy: %d"), closestEnemyData.swarmCombatPos));
+			//if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Purple, FString::Printf(TEXT("Projectile Hit Enemy: %d"), closestEnemyData.swarmCombatPos));
 			_CombatRadio->SwarmTakeDamage(damageData);
 		}
 	}

@@ -117,11 +117,11 @@ void UCombatMessageSubsystem::SetTwinStickCharacter(ATwinStickCharacter* player)
 	_player = player;
 }
 
-FSwarmClosestData UCombatMessageSubsystem::GetClosestSwarm(FVector location, FSwarmPosData enemyData)
+FSwarmClosestData UCombatMessageSubsystem::GetClosestSwarm(FVector location, const FSwarmClosestData& enemyData)
 {
 	TRACE_CPUPROFILER_EVENT_SCOPE(Swarm_GetClosestEnemyIndex);
-	FSwarmClosestData closestData = CheckClosestGrid(location);
-	if (closestData.swarmEnemyPos != -1) { return closestData; }
+	FSwarmClosestData closestData = CheckClosestGrid(location, enemyData);
+	if (closestData.swarmEnemyPos != -1 || enemyData.swarmCombatPos != -1) { return closestData; }
 	float closest = FLT_MAX;
 	for (size_t i = 0; i < _swarm.Num(); i++)
 	{
@@ -198,29 +198,12 @@ void UCombatMessageSubsystem::ResetSpatialGrid()
 	}
 }
 
-//void UCombatMessageSubsystem::UpdateGrid()
-//{
-//	TRACE_CPUPROFILER_EVENT_SCOPE(Swarm_UpdateGrid);
-//	for (int i = 0; i < spatialGrid.Num(); i++)
-//	{
-//		spatialGrid[i].Reset();
-//	}
-//	//int index = 0;
-//	//int size = _aliveEnemies.Num();
-//	for (int i = 0; i < _aliveEnemiesCount; i++)
-//	{
-//		//index = _aliveEnemies[i];
-//		int BucketIndex = CalculateHitZone(_EnemyPosition[i]);
-//		spatialGrid[BucketIndex].Push(i);
-//	}
-//}
-
 void UCombatMessageSubsystem::SetupSpatialGrid()
 {
 	spatialGrid.Reserve(hitZoneDepth * hitZoneDepth);
 	for (int i = 0; i < hitZoneDepth * hitZoneDepth; i++)
 	{
-		spatialGrid.Push(TArray<FSwarmPosData>());
+		spatialGrid.Push(TArray<FSwarmClosestData>());
 		spatialGrid[i].Reserve(16);
 	}
 }
@@ -233,7 +216,7 @@ void UCombatMessageSubsystem::SetCombatGridPositions()
 	}
 }
 
-TArray<TArray<FSwarmPosData>>* UCombatMessageSubsystem::GetSpatialGrid()
+TArray<TArray<FSwarmClosestData>>* UCombatMessageSubsystem::GetSpatialGrid()
 {
 	return &spatialGrid;
 }
@@ -243,9 +226,12 @@ int UCombatMessageSubsystem::GetHitZoneDepth()
 }
 /////////
 
-FSwarmClosestData UCombatMessageSubsystem::CheckClosestGrid(const FVector& Location, FSwarmPosData enemyData)
+FSwarmClosestData UCombatMessageSubsystem::CheckClosestGrid(const FVector& Location, const FSwarmClosestData& enemyData)
 {
 	FSwarmClosestData closestData;
+	/*if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Blue, FString::Printf(TEXT("Setup Finished! %d"), enemyData.swarmCombatPos == -1));
+	if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Blue, FString::Printf(TEXT("Setup Finished! %d"), enemyData.swarmEnemyPos == -1));
+	if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Blue, FString::Printf(TEXT("Setup Finished! mip?")));*/
 	if (spatialGrid.Num() == 0) { return closestData; }
 	int index = CalculateHitZone(Location, *GetPlayerPosition());
 	int centerX = index % hitZoneDepth;
@@ -265,12 +251,12 @@ FSwarmClosestData UCombatMessageSubsystem::CheckClosestGrid(const FVector& Locat
 				if (spatialGrid[pos][k] == enemyData) { continue; }
 				int enemyIndex = spatialGrid[pos][k].swarmEnemyPos;
 				int swarmIndex = spatialGrid[pos][k].swarmCombatPos;
-				FVector* enemyPos = _swarm[swarmIndex]->GetEnemyPosition(enemyIndex);
-				float distance = FVector::DistSquared(*enemyPos, Location);
+				FVector enemyPos = spatialGrid[pos][k].enemyPos;//_swarm[swarmIndex]->GetEnemyPosition(enemyIndex);
+				float distance = FVector::DistSquared(enemyPos, Location);
 				if (distance < minDistance)
 				{
-					closestData.enemyPos = *enemyPos;
-					closestData.enemyScale = *_swarm[swarmIndex]->GetEnemyScale(enemyIndex);
+					closestData.enemyPos = enemyPos;
+					closestData.enemyScale = spatialGrid[pos][k].enemyScale;//_swarm[swarmIndex]->GetEnemyScale(enemyIndex);
 					closestData.swarmEnemyPos = enemyIndex;
 					closestData.swarmCombatPos = swarmIndex;
 					closestData.swarmDistance = distance;
@@ -279,5 +265,7 @@ FSwarmClosestData UCombatMessageSubsystem::CheckClosestGrid(const FVector& Locat
 			}
 		}
 	}
+	
+
 	return closestData;
 }

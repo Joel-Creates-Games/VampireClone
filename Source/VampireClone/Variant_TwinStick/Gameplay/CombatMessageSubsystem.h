@@ -20,8 +20,12 @@ struct FSwarmClosestData
 	FVector enemyScale = FVector(0, 0, 0);
 
 	float swarmDistance = -1.0f;
-	int swarmEnemyPos = -1;
 	int swarmCombatPos = -1;
+	int swarmEnemyPos = -1;
+
+	bool operator==(const FSwarmClosestData& Other) const {
+		return (swarmCombatPos == Other.swarmCombatPos) && (swarmEnemyPos == Other.swarmEnemyPos);
+	}
 };
 
 USTRUCT()
@@ -71,14 +75,14 @@ public:
 	bool GetSwarmEnemyChecked(FSwarmPosData pos);
 	int SetSwarmManager(class ASwarmManager* swarm);
 	void SetTwinStickCharacter(class ATwinStickCharacter* player);
-	FSwarmClosestData GetClosestSwarm(FVector location, FSwarmPosData enemyData = FSwarmPosData{});
+	FSwarmClosestData GetClosestSwarm(FVector location, const FSwarmClosestData& enemyData = FSwarmClosestData{});
 	void SwarmTakeDamage(FSwarmDamageData damageData);
 	void SwarmTakeAOEDamage(const FVector& center, float radiusX, float radiusY, float damage);
 	//void SwarmSpawnEnemies(int count);
 	FVector* GetPlayerPosition();
 
 private:
-	FSwarmClosestData CheckClosestGrid(const FVector& Location, FSwarmPosData enemyData = FSwarmPosData{});
+	FSwarmClosestData CheckClosestGrid(const FVector& Location, const FSwarmClosestData& enemyData = FSwarmClosestData{});
 
 	//void CalculateEnemyOverlap();
 
@@ -102,17 +106,17 @@ public:
 	void SetupSpatialGrid();
 	void SetCombatGridPositions();
 
-	TArray<TArray<FSwarmPosData>>* GetSpatialGrid();
+	TArray<TArray<FSwarmClosestData>>* GetSpatialGrid();
 	int GetHitZoneDepth();
-	TArray<TArray<FSwarmPosData>> spatialGrid;
+	TArray<TArray<FSwarmClosestData>> spatialGrid;
 
 private:
 
 	TArray<int> hitZonesX;
 	TArray<int> hitZonesY;
 	int hitZoneDepth = 100;
-	int zoneWidth = 500;
-	int zoneHeight = 500;
+	int zoneWidth = 100;
+	int zoneHeight = 100;
 
 	//////////////
 

@@ -11,7 +11,7 @@ void ASpringySwarmManager::ControlEnemy(float DeltaTime)
 	const float DampingFactor = FMath::Max(0.0f, 1.0f - Damping * DeltaTime);
 	const float Time = GetWorld()->GetTimeSeconds();
 
-	for (int i = 0; i < _aliveEnemiesCount; i++)
+	ParallelFor(_aliveEnemiesCount, [&](int32 i)
 	{
 		FVector EnemyDirection = *playerPos - _EnemyPosition[i];
 		EnemyDirection.Z = 0.0f;
@@ -31,5 +31,5 @@ void ASpringySwarmManager::ControlEnemy(float DeltaTime)
 		CheckEnemyOverlap(i);
 		_EnemyPosition[i] += (_EnemyVelocity[i] + _EnemyPushOffset[i] + BuzzVelocity) * DeltaTime;
 		_EnemyPushOffset[i] = FVector::ZeroVector;
-	}
+	});
 }

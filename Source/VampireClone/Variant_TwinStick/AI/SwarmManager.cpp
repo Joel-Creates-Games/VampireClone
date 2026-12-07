@@ -7,7 +7,6 @@
 // Sets default values
 ASwarmManager::ASwarmManager()
 {
- 	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = true;
 }
 
@@ -19,17 +18,10 @@ void ASwarmManager::BeginPlay()
 
 	//if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Blue, TEXT("Setup Finished!"));
 }
-
-//DOD setup of enemies, cache player pawn, and initialize enemy properties
 void ASwarmManager::Setup()
 {
 	UWorld* world = GetWorld();
-	//SetupSpatialGrid();
 	if (!ensure(world)) return;
-	//APlayerController* playerController = world->GetFirstPlayerController();
-	//if (!ensure(playerController)) return;
-	//CachedPlayerPawn = playerController->GetPawn();
-	//if (!ensure(CachedPlayerPawn)) return;
 	ProgressRadio = GetWorld()->GetSubsystem<UProgressionMessageSubsystem>();
 
 	CombatRadio = GetWorld()->GetSubsystem<UCombatMessageSubsystem>();
@@ -53,9 +45,6 @@ void ASwarmManager::Setup()
 	_speed.Init(BaseSpeed, _enemyCount);
 	_damage.Init(BaseDamage, _enemyCount);
 	_health.Init(BaseHealth, _enemyCount);
-	//_deadEnemies.Reserve(_enemyCount);
-	//_aliveEnemies.Reserve(_enemyCount);
-	//if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Purple, FString::Printf(TEXT("Actual Spawns: %d"), ISMComponent->GetInstanceCount()));
 }
 
 void ASwarmManager::ControlEnemy(float DeltaTime)
@@ -91,7 +80,6 @@ int ASwarmManager::GetNextDeadEnemy()
 		return -1; }
 	//GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Purple, FString::Printf(TEXT("Some Left: %d"), HISMComponent->GetInstanceCount()));
 	_aliveEnemiesCount++;
-	//int nextDeadEnemy = _deadEnemies.Pop();
 	return _aliveEnemiesCount - 1;
 }
 
@@ -168,7 +156,7 @@ int ASwarmManager::GetAliveCount()
 
 const FTransform* ASwarmManager::GetTransformData() const
 {
-	return _InstanceTransforms.GetData();;
+	return _InstanceTransforms.GetData();
 }
 
 void ASwarmManager::SpawnEnemyListener(FGameplayTag spawnTag)
@@ -177,35 +165,24 @@ void ASwarmManager::SpawnEnemyListener(FGameplayTag spawnTag)
 	SpawnEnemy(SetSpawnLocation());
 }
 
-//int ASwarmManager::CalculateHitZone(const FVector& Location)
-//{
-//	int gridX = Location.X / zoneWidth;
-//	int gridY = Location.Y / zoneHeight;
-//
-//	int WrappedX = FMath::Abs(gridX) % zoneWidth;
-//	int WrappedY = FMath::Abs(gridY) % zoneHeight;
-//
-//	int BucketIndex = WrappedX + (WrappedY * hitZoneDepth);
-//	return BucketIndex;
-//}
-//
 void ASwarmManager::SetGridPositions()
 {
-	FSwarmPosData posData = { CombatSwarmPosition, -1};
+	FSwarmClosestData posData = {};
+	posData.swarmCombatPos = CombatSwarmPosition;
+	FVector* playerPos = CombatRadio->GetPlayerPosition();
 	for (int i = 0; i < _aliveEnemiesCount; i++)
 	{
-		int BucketIndex = CombatRadio->CalculateHitZone(_EnemyPosition[i], *CombatRadio->GetPlayerPosition());
+		int BucketIndex = CombatRadio->CalculateHitZone(_EnemyPosition[i], *playerPos);
 		if (BucketIndex < 0 || BucketIndex >= 10000) { continue; }
 		posData.swarmEnemyPos = i;
+		posData.enemyPos = _EnemyPosition[i];
+		posData.enemyScale = _EnemyScale[i];
 		CombatRadio->spatialGrid[BucketIndex].Push(posData);
 	}
 }
 
 FSwarmClosestData ASwarmManager::GetClosestEnemyIndex(const FVector& Location, FSwarmPosData enemyData)
 {
-	/*TRACE_CPUPROFILER_EVENT_SCOPE(Swarm_GetClosestEnemyIndex);
-	FSwarmClosestData closestData = CheckClosestGrid(Location);
-	if (closestData.swarmEnemyPos != -1) { return closestData; }*/
 	FSwarmClosestData closestData;
 	float minDistance = FLT_MAX;
 	for (int i = 0; i < _aliveEnemiesCount; i++)
@@ -224,17 +201,6 @@ FSwarmClosestData ASwarmManager::GetClosestEnemyIndex(const FVector& Location, F
 	}
 	return closestData;
 }
-
-//
-//void ASwarmManager::SetupSpatialGrid()
-//{
-//	spatialGrid.Reserve(hitZoneDepth * hitZoneDepth);
-//	for (int i = 0; i < hitZoneDepth * hitZoneDepth; i++)
-//	{
-//		spatialGrid.Push(TArray<int>());
-//		spatialGrid[i].Reserve(50);
-//	}
-//}
 
 void ASwarmManager::CleanupTickFrame()
 {
@@ -286,67 +252,15 @@ FVector ASwarmManager::SetSpawnLocation()
 	return SpawnLocation;
 }
 
-//FSwarmClosestData ASwarmManager::GetClosestEnemyIndex(const FVector& Location)
-//{
-//	TRACE_CPUPROFILER_EVENT_SCOPE(Swarm_GetClosestEnemyIndex);
-//	FSwarmClosestData closestData = CheckClosestGrid(Location);
-//	if (closestData.swarmEnemyPos != -1) { return closestData; }
-//	int minDistance = INT_MAX;
-//	for (int i = 0; i < _aliveEnemiesCount; i++)
-//	{
-//		int distance = FVector::DistSquared(_EnemyPosition[i], Location);
-//		if (distance < minDistance)
-//		{
-//			minDistance = distance;
-//			closestData.enemyPos = _EnemyPosition[i];
-//			closestData.enemyScale = _EnemyScale[i];
-//			closestData.swarmEnemyPos = i;
-//			closestData.swarmDistance = distance;
-//			//closestEnemyIndex = i;
-//		}
-//	}
-//	return closestData;
-//}
-
-//FSwarmClosestData ASwarmManager::CheckClosestGrid(const FVector& Location)
-//{
-//	FSwarmClosestData closestData;
-//	if (CombatRadio == nullptr) { return closestData; }
-//	if (CombatRadio->GetSpatialGrid() == nullptr) { return closestData; }
-//	if (CombatRadio->GetSpatialGrid()->Num() == 0) { return closestData; }
-//	int index = CombatRadio->CalculateHitZone(Location);
-//	if ((*CombatRadio->GetSpatialGrid())[index].Num() == 0) { return closestData; }
-//	int closestEnemyIndex = -1;
-//	float minDistance = FLT_MAX;
-//	for (int i = -1; i <= 1; i++)
-//	{
-//		for (int j = -1; j <= 1; j++)
-//		{
-//			int pos = (index + i) + (j * CombatRadio->GetHitZoneDepth());
-//			if (pos < 0 || pos >= CombatRadio->GetSpatialGrid()->Num()) { continue; }	
-//			for (int k = 0; k < (*CombatRadio->GetSpatialGrid())[pos].Num(); k++)
-//			{
-//				if ((*CombatRadio->GetSpatialGrid())[pos].Num() == 0) { continue; }
-//				int enemyIndex = (*CombatRadio->GetSpatialGrid())[pos][k].swarmEnemyPos;
-//				float distance = FVector::DistSquared(_EnemyPosition[enemyIndex], Location);
-//				if (distance < minDistance)
-//				{
-//					closestData.enemyPos = _EnemyPosition[enemyIndex];
-//					closestData.enemyScale = _EnemyScale[enemyIndex];
-//					closestData.swarmEnemyPos = enemyIndex;
-//					closestData.swarmDistance = distance;
-//					minDistance = distance;
-//					closestEnemyIndex = enemyIndex;
-//				}
-//			}
-//		}
-//	}
-//	return closestData;
-//}
-
 void ASwarmManager::CheckEnemyOverlap(int pos)
 {
-	FSwarmClosestData posData = CombatRadio->GetClosestSwarm(_EnemyPosition[pos], { CombatSwarmPosition, pos });
+	FSwarmClosestData posData = CombatRadio->GetClosestSwarm(_EnemyPosition[pos], 
+	{ 
+		_EnemyPosition[pos],
+		_EnemyScale[pos],
+		-1.0f, CombatSwarmPosition, pos
+	});
+
 	if (posData.swarmCombatPos == -1) { return; }
 	FVector enemyPos = posData.enemyPos;
 	FVector enemyScale = posData.enemyScale;
@@ -356,7 +270,7 @@ void ASwarmManager::CheckEnemyOverlap(int pos)
 	{
 		FVector pushDirection = _EnemyPosition[pos] - enemyPos;
 		pushDirection.Normalize();
-		_EnemyPushOffset[pos] = pushDirection * 100.0f;
+		_EnemyPushOffset[pos] = pushDirection * 300.0f;
 	}
 }
 

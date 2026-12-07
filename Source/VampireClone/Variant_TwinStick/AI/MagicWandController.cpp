@@ -15,7 +15,7 @@ AMagicWandController::AMagicWandController()
 void AMagicWandController::Setup()
 {
 	Super::Setup();
-	_isEquipped = true;
+	//_isEquipped = true;
 }
 
 bool AMagicWandController::Upgrade(UUpgradeDefinition* upgrade)

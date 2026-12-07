@@ -10,7 +10,7 @@ void AWavySwarmManager::ControlEnemy(float DeltaTime)
 	FVector* playerPos = CombatRadio->GetPlayerPosition();
 	float time = GetWorld()->GetTimeSeconds();
 	float SinChange = FMath::Sin(time) * waveHeight;
-	for (int i = 0; i < _aliveEnemiesCount; i++)
+	ParallelFor(_aliveEnemiesCount, [&](int32 i)
 	{
 		FVector EnemyDirection = *playerPos - _EnemyPosition[i];
 
@@ -22,5 +22,5 @@ void AWavySwarmManager::ControlEnemy(float DeltaTime)
 		CheckEnemyOverlap(i);
 		_EnemyPosition[i] += (_EnemyVelocity[i] + _EnemyPushOffset[i] + StrafeDirection) * DeltaTime;
 		_EnemyPushOffset[i] = FVector::ZeroVector;
-	}
+	});
 }
