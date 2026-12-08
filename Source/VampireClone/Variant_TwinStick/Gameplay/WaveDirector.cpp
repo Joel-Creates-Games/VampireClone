@@ -67,7 +67,7 @@ void AWaveDirector::AmbientDataTimer(float DeltaTime)
 	_spawnTimer += DeltaTime;
 	if (!SpawnCurve) { return; }
 	if (ActiveEnemyTags.Num() <= 0) { return; }
-	float currentTime = GetWorld()->GetTimeSeconds() * 60;
+	float currentTime = GetWorld()->GetTimeSeconds();
 	if (_spawnTimer < SpawnTime / SpawnCurve->GetFloatValue(currentTime)) { return; }
 	int choice = FMath::RandRange(0, ActiveEnemyTags.Num() - 1);
 	CombatRadio->OnEnemySpawnType.Broadcast(ActiveEnemyTags[choice].SpawnTag);

@@ -22,7 +22,7 @@ void ADartAttack::Setup()
 void ADartAttack::MoveProjectiles(float DeltaTime)
 {
 	Super::MoveProjectiles(DeltaTime);
-	if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Purple, FString::Printf(TEXT("active: %d"), _activeCount));
+	//if (GEngine) GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Purple, FString::Printf(TEXT("active: %d"), _activeCount));
 	for (size_t i = 0; i < _activeCount; i++)
 	{
 		//if (!_alive[i]) { continue; }
