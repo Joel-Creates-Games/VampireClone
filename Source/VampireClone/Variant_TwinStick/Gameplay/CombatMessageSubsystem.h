@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "GameplayTagContainer.h"
+#include "FlowFieldGrid.h"
 #include "CombatMessageSubsystem.generated.h"
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnPlayerHitSigniture, float, DamageAmount);
@@ -105,18 +106,25 @@ public:
 	void ResetSpatialGrid();
 	void SetupSpatialGrid();
 	void SetCombatGridPositions();
+	void SetFlowFieldGridPositions();
 
 	TArray<TArray<FSwarmClosestData>>* GetSpatialGrid();
 	int GetHitZoneDepth();
 	TArray<TArray<FSwarmClosestData>> spatialGrid;
 
+	void PlaceGridCenterOnPlayer(const FVector& SnappedPlayerPos, TArray<FVector>* positions);
+
 private:
 
 	TArray<int> hitZonesX;
 	TArray<int> hitZonesY;
+	int32 flowFieldGridWidth = 100;
+	int32 flowFieldGridHeight = 100;
 	int hitZoneDepth = 100;
 	int zoneWidth = 100;
 	int zoneHeight = 100;
+
+	FVector FlowFieldAnchorLocation = FVector(0, 0, 0);
 
 	//////////////
 
@@ -127,4 +135,5 @@ private:
 	TArray<ASwarmManager*> _swarm;// = nullptr;
 	ATwinStickCharacter* _player = nullptr;
 	int enemyCount = 0;
+	FFlowFieldGrid _flowFieldGrid;
 };

@@ -12,6 +12,8 @@ void UCombatMessageSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 
 	UWorld* inWorld = GetWorld();
 	if (inWorld == nullptr) { return; }
+	_flowFieldGrid = FFlowFieldGrid();
+	_flowFieldGrid.InitializeGrid(flowFieldGridWidth, flowFieldGridHeight);
 	if (inWorld->IsGameWorld()) 
 	{
 		_swarm.Reserve(10);
@@ -216,6 +218,44 @@ void UCombatMessageSubsystem::SetCombatGridPositions()
 	for (size_t i = 0; i < _swarm.Num(); i++)
 	{
 		_swarm[i]->SetGridPositions();
+	}
+}
+
+void UCombatMessageSubsystem::PlaceGridCenterOnPlayer(const FVector& SnappedPlayerPos, TArray<FVector>* positions)
+{
+	for (size_t i = 0; i < positions->Num(); i++)
+	{
+
+		const FVector RelativePos = (*positions)[i] - SnappedPlayerPos;
+
+		// Shift by half a cell so the player is strictly in the center of the middle zone
+		const float ShiftedX = RelativePos.X + (_flowFieldGrid.GridWidth * 0.5f);
+		const float ShiftedY = RelativePos.Y + (_flowFieldGrid.GridHeight * 0.5f);
+
+		const int32 gridX = FMath::FloorToInt(ShiftedX / _flowFieldGrid.CellSize) + (_flowFieldGrid.GridWidth / 2);
+		const int32 gridY = FMath::FloorToInt(ShiftedY / _flowFieldGrid.CellSize) + (_flowFieldGrid.GridHeight / 2);
+
+		if (gridX < 0 || gridX >= _flowFieldGrid.GridWidth || gridY < 0 || gridY >= _flowFieldGrid.GridHeight)
+		{
+			return;
+		}
+		_flowFieldGrid.SetGridPosition(gridX, gridY, i);
+	}
+
+	//return gridX + (gridY * _flowFieldGrid.GridWidth);
+}
+
+void UCombatMessageSubsystem::SetFlowFieldGridPositions()
+{
+	FVector PlayerLocation = *GetPlayerPosition();
+	FVector SnappedPlayerPos = _flowFieldGrid.GetPlayerGridPosition(PlayerLocation);
+	if (SnappedPlayerPos != FlowFieldAnchorLocation)
+	{
+		FlowFieldAnchorLocation = SnappedPlayerPos;
+		for (size_t i = 0; i < _swarm.Num(); i++)
+		{
+			PlaceGridCenterOnPlayer(PlayerLocation, _swarm[i]->GetEnemyPositions());
+		}
 	}
 }
 
