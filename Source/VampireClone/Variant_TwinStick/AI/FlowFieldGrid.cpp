@@ -5,16 +5,18 @@
 
 void FFlowFieldGrid::InitializeGrid(int32 Width, int32 Height)
 {
-	int size = Width * Height;
-	Grid.Reserve(size);
-	for (int i = 0; i < size; i++)
+	Grid.Reserve(Height);
+	for (int i = 0; i < Height; i++)
 	{
 		Grid.Push(TArray<FFlowFieldCell>());
-		Grid[i].Reserve(16);
+		Grid[i].Reserve(Width);
+		for (size_t o = 0; o < Width; o++)
+		{
+			Grid[i].Push(FFlowFieldCell());
+			Grid[i][o].Position = FVector2D(o, i);
+		}
 	}
 }
-
-
 
 FVector FFlowFieldGrid::GetPlayerGridPosition(const FVector& Location)
 {
@@ -23,4 +25,31 @@ FVector FFlowFieldGrid::GetPlayerGridPosition(const FVector& Location)
 		FMath::FloorToFloat(Location.Y / CellSize) * CellSize,
 		0.0f
 	);
+}
+
+void FFlowFieldGrid::ResetGrid()
+{
+	for (size_t i = 0; i < Grid.Num(); i++)
+	{
+		Grid[i].Reset();
+	}
+	CalculateFieldMap();
+}
+
+void FFlowFieldGrid::CalculateFieldMap()
+{
+	int playerY = GridHeight / 2;
+	int playerX = GridWidth / 2;
+	int head = 0;
+	TArray<FFlowFieldCell> queue;
+	queue.Reserve(GridHeight * GridWidth);
+	queue.Push(Grid[playerY][playerX]);
+	while (head < queue.Num()) 
+	{
+		FVector2D currentPos = queue[head].Position;
+		if (0 > currentPos.X || currentPos.X >= GridWidth || 0 > currentPos.Y || currentPos.Y >= GridHeight) 
+		{
+
+		}
+	}
 }

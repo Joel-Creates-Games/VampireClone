@@ -221,9 +221,11 @@ void UCombatMessageSubsystem::SetCombatGridPositions()
 	}
 }
 
-void UCombatMessageSubsystem::PlaceGridCenterOnPlayer(const FVector& SnappedPlayerPos, TArray<FVector>* positions)
+TArray<FVector2D> UCombatMessageSubsystem::GetEnemyGridPositions(const FVector& SnappedPlayerPos, TArray<FVector>* positions, int alive)
 {
-	for (size_t i = 0; i < positions->Num(); i++)
+	TArray<FVector2D> gridPositions;
+	gridPositions.Reserve(alive);
+	for (size_t i = 0; i < alive; i++)
 	{
 
 		const FVector RelativePos = (*positions)[i] - SnappedPlayerPos;
@@ -239,10 +241,9 @@ void UCombatMessageSubsystem::PlaceGridCenterOnPlayer(const FVector& SnappedPlay
 		{
 			return;
 		}
-		_flowFieldGrid.SetGridPosition(gridX, gridY, i);
+		gridPositions.Add(FVector2D(gridX, gridY));
 	}
-
-	//return gridX + (gridY * _flowFieldGrid.GridWidth);
+	return gridPositions;
 }
 
 void UCombatMessageSubsystem::SetFlowFieldGridPositions()
@@ -252,10 +253,12 @@ void UCombatMessageSubsystem::SetFlowFieldGridPositions()
 	if (SnappedPlayerPos != FlowFieldAnchorLocation)
 	{
 		FlowFieldAnchorLocation = SnappedPlayerPos;
-		for (size_t i = 0; i < _swarm.Num(); i++)
-		{
-			PlaceGridCenterOnPlayer(PlayerLocation, _swarm[i]->GetEnemyPositions());
-		}
+		_flowFieldGrid.ResetGrid();
+	}
+	for (size_t i = 0; i < _swarm.Num(); i++)
+	{
+		int alive = _swarm[i]->GetAliveCount();
+		_swarm[i]->SetFlowGridPositions(GetEnemyGridPositions(PlayerLocation, _swarm[i]->GetEnemyPositions(), alive));
 	}
 }
 

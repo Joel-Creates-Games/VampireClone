@@ -112,7 +112,7 @@ public:
 	int GetHitZoneDepth();
 	TArray<TArray<FSwarmClosestData>> spatialGrid;
 
-	void PlaceGridCenterOnPlayer(const FVector& SnappedPlayerPos, TArray<FVector>* positions);
+	TArray<FVector2D> GetEnemyGridPositions(const FVector& SnappedPlayerPos, TArray<FVector>* positions, int alive);
 
 private:
 

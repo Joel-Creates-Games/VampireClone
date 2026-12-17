@@ -12,7 +12,7 @@ struct FFlowFieldCell
 
 	FVector2D Position;
 	FVector2D Direction;
-	int32 height;
+	int32 height = INT32_MAX;
 	bool bIsObstacle;
 };
 
@@ -23,7 +23,8 @@ struct FFlowFieldGrid
 
 	void InitializeGrid(int32 Width, int32 Height);
 	FVector GetPlayerGridPosition(const FVector& Location);
-	void SetGridPosition(int gridX, int gridY, int i);
+	void ResetGrid();
+	void CalculateFieldMap();
 
 	TArray<TArray<FFlowFieldCell>> Grid;
 	int32 GridWidth;

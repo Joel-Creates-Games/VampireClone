@@ -45,6 +45,7 @@ void ASwarmManager::Setup()
 	_speed.Init(BaseSpeed, _enemyCount);
 	_damage.Init(BaseDamage, _enemyCount);
 	_health.Init(BaseHealth, _enemyCount);
+	_EnemyFlowFieldGridPos.Init(FVector2D(0, 0), _enemyCount);
 }
 
 void ASwarmManager::ControlEnemy(float DeltaTime)
@@ -178,6 +179,14 @@ void ASwarmManager::SetGridPositions()
 		posData.enemyPos = _EnemyPosition[i];
 		posData.enemyScale = _EnemyScale[i];
 		CombatRadio->spatialGrid[BucketIndex].Push(posData);
+	}
+}
+
+void ASwarmManager::SetFlowGridPositions(const TArray<FVector2D>& gridPositions)
+{
+	for (size_t i = 0; i < _aliveEnemiesCount; i++)
+	{
+		_EnemyFlowFieldGridPos[i] = gridPositions[i];
 	}
 }
 

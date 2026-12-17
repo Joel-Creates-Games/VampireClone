@@ -85,6 +85,7 @@ protected:
 	TArray<FVector> _EnemyVelocity;
 
 	TArray<FVector> _EnemyPushOffset;
+	TArray<FVector2D> _EnemyFlowFieldGridPos;
 	TArray<bool> _EnemyChecked;
 
 	TArray<float> _speed;
@@ -117,6 +118,7 @@ public:
 	void SpawnEnemyListener(FGameplayTag spawnTag);
 
 	void SetGridPositions();
+	void SetFlowGridPositions(const TArray<FVector2D>& gridPositions);
 
 
 /// <summary>
