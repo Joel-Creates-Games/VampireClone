@@ -23,10 +23,13 @@ struct FFlowFieldGrid
 
 	void InitializeGrid(int32 Width, int32 Height);
 	FVector GetPlayerGridPosition(const FVector& Location);
-	void ResetGrid();
+	void ResetGrid(int32 Width, int32 Height);
 	void CalculateFieldMap();
+	void CalculateFieldDirection();
+	void CheckCell(FVector2D currentPos, int xChange, int yChange);
 
 	TArray<TArray<FFlowFieldCell>> Grid;
+	TArray<FFlowFieldCell> queue;
 	int32 GridWidth;
 	int32 GridHeight;
 	float CellSize;
